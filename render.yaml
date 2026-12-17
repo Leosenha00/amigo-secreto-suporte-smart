@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: amigo-secreto-suporte-smart
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

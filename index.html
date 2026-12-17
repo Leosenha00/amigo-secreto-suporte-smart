@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo Secreto • Suporte Smart</title>
+<meta name="description" content="Amigo secreto da confraternização da Suporte Smart.">
+<meta name="theme-color" content="#062a5e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --azul:#0b5fc0; --azul-escuro:#062a5e; --azul-claro:#38b6ff;
+    --dourado:#ffc53d; --vermelho:#e63946; --verde:#2ec4b6;
+  }
+  html,body{ min-height:100%; }
+  body{
+    font-family:'Poppins',system-ui,-apple-system,sans-serif;
+    color:#fff; overflow-x:hidden;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(56,182,255,.45), transparent 60%),
+      radial-gradient(700px 500px at -10% 25%, rgba(11,95,192,.55), transparent 60%),
+      radial-gradient(600px 400px at 50% 115%, rgba(230,57,70,.28), transparent 60%),
+      linear-gradient(180deg,#041c40 0%,#062a5e 45%,#04142e 100%);
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding: calc(env(safe-area-inset-top) + 54px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    position:relative;
+  }
+  #neve{ position:fixed; inset:0; pointer-events:none; z-index:1; }
+  #confete{ position:fixed; inset:0; pointer-events:none; z-index:30; }
+  .luzes{ position:fixed; top:0; left:0; right:0; height:46px; z-index:2; pointer-events:none; }
+  .luzes i{
+    position:absolute; top:0; width:11px; height:11px; border-radius:50%;
+    transform:translateX(-50%); animation:pisca 1.6s ease-in-out infinite alternate;
+  }
+  .luzes i::before{ content:""; position:absolute; left:50%; top:-14px; width:2px; height:14px; background:rgba(255,255,255,.35); transform:translateX(-50%); }
+  @keyframes pisca{ from{ opacity:.35; filter:brightness(.7);} to{ opacity:1; filter:brightness(1.5);} }
+
+  main{ position:relative; z-index:3; width:100%; max-width:430px; text-align:center; }
+  .logo{
+    width:138px; height:138px; object-fit:cover; border-radius:30px;
+    box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.85), 0 0 34px rgba(56,182,255,.55);
+    animation:flutua 4s ease-in-out infinite;
+  }
+  @keyframes flutua{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-7px) rotate(1deg);} }
+  .selo{
+    display:inline-block; margin-top:18px; padding:6px 14px; border-radius:999px;
+    background:rgba(255,197,61,.16); border:1px solid rgba(255,197,61,.55);
+    color:var(--dourado); font-size:12.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  }
+  h1{
+    margin-top:12px; font-size:clamp(38px,11vw,52px); line-height:1.02; font-weight:900; letter-spacing:-.01em;
+    background:linear-gradient(180deg,#ffffff 30%,#bfe3ff); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:none; filter:drop-shadow(0 4px 18px rgba(56,182,255,.35));
+  }
+  h1 .destaque{
+    background:linear-gradient(90deg,var(--dourado),#ff8a3d,var(--vermelho));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{ margin-top:10px; font-size:15.5px; color:#cfe7ff; font-weight:600; }
+  .sub b{ color:#fff; }
+
+  .cartao{
+    margin-top:24px; padding:26px 20px 24px; border-radius:28px;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .oi{ font-size:21px; font-weight:800; }
+  .oi span{ color:var(--dourado); }
+  .texto{ margin-top:8px; font-size:14.5px; line-height:1.55; color:#d7ecff; }
+
+  .presente{ position:relative; width:150px; height:150px; margin:22px auto 6px; cursor:pointer; }
+  .presente .caixa{
+    position:absolute; left:15px; bottom:8px; width:120px; height:96px; border-radius:10px;
+    background:linear-gradient(160deg,#ff5a68,#c81e2b);
+    box-shadow:inset 0 -14px 24px rgba(0,0,0,.28), 0 16px 30px rgba(0,0,0,.4);
+  }
+  .presente .caixa::before{ content:""; position:absolute; left:50%; top:0; bottom:0; width:24px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#ffd76e,#f5a623); }
+  .presente .tampa{
+    position:absolute; left:6px; bottom:100px; width:138px; height:34px; border-radius:10px; z-index:2;
+    background:linear-gradient(160deg,#ff707c,#d72638);
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35);
+    transition:transform .7s cubic-bezier(.2,1.6,.4,1), opacity .7s;
+    transform-origin:15% 100%;
+  }
+  .presente .tampa::before{ content:""; position:absolute; left:50%; top:0; bottom:0; width:24px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#ffd76e,#f5a623); }
+  .presente .laco{ position:absolute; left:50%; bottom:128px; transform:translateX(-50%); font-size:34px; z-index:3;
+    transition:transform .7s cubic-bezier(.2,1.6,.4,1), opacity .6s; filter:drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+  .presente .brilho{
+    position:absolute; left:50%; bottom:86px; width:10px; height:10px; border-radius:50%;
+    background:radial-gradient(circle,#fff8d6,rgba(255,197,61,0) 70%);
+    transform:translateX(-50%) scale(0); transition:transform .8s ease-out; z-index:1;
+  }
+  .presente.balanca{ animation:balanca .5s ease-in-out infinite; }
+  @keyframes balanca{ 0%,100%{ transform:rotate(-3deg);} 50%{ transform:rotate(3deg) translateY(-4px);} }
+  .presente.aberto .tampa{ transform:translate(-56px,-72px) rotate(-38deg); opacity:0; }
+  .presente.aberto .laco{ transform:translate(-130%,-190%) rotate(-50deg); opacity:0; }
+  .presente.aberto .brilho{ transform:translateX(-50%) scale(26); }
+
+  .embaralhando{
+    min-height:44px; display:flex; align-items:center; justify-content:center;
+    font-size:30px; font-weight:900; color:#fff; letter-spacing:.01em;
+  }
+  .embaralhando.girando{ filter:blur(1.2px); color:#bfe3ff; }
+
+  .botao{
+    margin-top:16px; width:100%; border:0; cursor:pointer;
+    padding:17px 20px; border-radius:18px;
+    font-family:inherit; font-size:17px; font-weight:800; color:#231400;
+    background:linear-gradient(90deg,var(--dourado),#ff9f2e);
+    box-shadow:0 14px 30px rgba(255,159,46,.35), inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .15s, box-shadow .15s, opacity .2s;
+  }
+  .botao:active{ transform:scale(.97); }
+  .botao:disabled{ opacity:.55; cursor:default; }
+  .botao.secundario{
+    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35);
+    box-shadow:none; font-size:15px; padding:14px 18px;
+  }
+
+  .resultado{ display:none; }
+  .resultado.mostra{ display:block; animation:surge .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes surge{ from{ transform:scale(.82) translateY(16px); opacity:0;} to{ transform:scale(1) translateY(0); opacity:1;} }
+  .voce-tirou{ font-size:13px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--azul-claro); }
+  .nome-sorteado{
+    margin-top:6px; font-size:clamp(44px,14vw,62px); font-weight:900; line-height:1.05;
+    background:linear-gradient(90deg,#ffe29a,var(--dourado),#ff8a3d);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 6px 22px rgba(255,197,61,.4));
+  }
+  .segredo{ margin-top:12px; font-size:14.5px; color:#d7ecff; line-height:1.55; }
+  .segredo b{ color:#fff; }
+
+  .participantes{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:18px; }
+  .participante{
+    display:flex; align-items:center; gap:8px; padding:7px 13px 7px 7px; border-radius:999px;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22);
+    font-size:14px; font-weight:700;
+  }
+  .participante i{
+    width:27px; height:27px; border-radius:50%; display:grid; place-items:center;
+    font-style:normal; font-size:13px; font-weight:900; color:#fff;
+  }
+  .aviso{
+    margin-top:18px; padding:13px 15px; border-radius:16px; font-size:13.5px; line-height:1.55;
+    background:rgba(230,57,70,.14); border:1px solid rgba(230,57,70,.45); color:#ffd9dd; text-align:left;
+  }
+  .aviso b{ color:#fff; }
+  .rodape{ margin-top:22px; font-size:12.5px; color:#8fb8dd; font-weight:600; }
+  .oculto{ display:none !important; }
+</style>
+</head>
+<body>
+<canvas id="neve"></canvas>
+<canvas id="confete"></canvas>
+<div class="luzes" id="luzes"></div>
+
+<main>
+  <img class="logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/7QCEUGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAGgcAigAYkZCTUQwYTAwMGFiMjAxMDAwMDZhMDMwMDAwYmEwNDAwMDA5NTA1MDAwMDVjMDYwMDAwM2QwOTAwMDA3MTBjMDAwMGNhMGMwMDAwOTgwZDAwMDAyYjBlMDAwMGU4MTAwMDAwAP/bAIQABQYGCwgLCwsLCw0LCwsNDg4NDQ4ODw0ODg4NDxAQEBEREBAQEA8TEhMPEBETFBQTERMWFhYTFhUVFhkWGRYWEgEFBQUKBwoICQkICwgKCAsKCgkJCgoMCQoJCgkMDQsKCwsKCw0MCwsICwsMDAwNDQwMDQoLCg0MDQ0MExQTExOc/8IAEQgAlgCWAwEiAAIRAQMRAf/EAH0AAAIDAQEBAAAAAAAAAAAAAAIDAQUGBAAHEAACAQIDBAUHCwMFAAAAAAABAgMAEQQSIRMiMUEFFCBRYRAwMlJxgZEVIzRAQmBzobGy0WLh8FByksHCEQEAAgEDAwQBBQEAAAAAAAABABEhEDFBUWFxIIGRofAwscHR8eH/2gAMAwEAAgADAAAAAbQGL0OOBbFlILYsvABgcrWxZSAGuSADWcrA1lILYspDV5PWFNoDF1nKC2ARLA1l4AMCla2LORUxckC2LOVraspWtqilesyesKbVZhV8oAazIANZeADApWtizIFsXMgtiSKOVKeTtN/P0NENXlNX3c1qti6rmBVPT8dtrgyF51cneFVLQsF8CimxCsWLbPqzGerrL7Vm/k2qrrC4W1Wyy69Zk9ZM2gGFXzZzl5e6j1fqzYcq3JV083vMAx97o4qep97W2PHa+9j62vsJi5Uxexy69Zk9YU2oGur5qqu0YQ+lrtPw+OtzWgrOGz4E90+jj6iTMcnJ27jl7vk+q+lVCH0inK2OXXrMnrCm1WxdXzABrOaqp0PFwWyeSw9z9lZPZJR2BWIE+sDBg15dq7iqBbF9aQ1eT1kzarYur5QWxZkC2LKQAwLy1sAyWBhMrWxZkCmLLwLYspDV5TVnNqti6vmBbFlILYspADAvLWxZkK2LmVgYGSltUXgWxZSGrymrKbVdd6s5e5fL4pesPFPgPxyhfX4i4V2XpmpC58ZUS9D4vZtWp8c5PWe8U//aAAgBAQABBQL7tu4ULKG+oE2rbiphJG0solbz+AwkMqfKuFw1Y/pDrkHZWNZztMBWHxSKXxUa112KkxSOXxKJXWo663HSP1iQTZDI4KVH9G7MMscbL0bhpD1fY4ToIXxEsywYZZ+vYfE4j5PXOMZh+k8aMLN0V0g74jrBxmJmxeJV+nIljmj+jdmaB8VLh+hZUkLrjK6LwJws82EbEYVMOcBh8ThvlBdn1LD9Om+J6MlEWI6scJiZ8PjS+MjdHj+jdmXCxyV8nxU+EjapMFGFns2HWFbwwK1Swqsc8Cqr4dQoEezkQBKj+jeYMiUsUCl4iGyOKaKRqbaMLOa2Rt0d0jFAkOBw+KPSOAXCQ9vE+jO46zNkM8Co02CiVo4EEsjYb5+SNCMS8Sy4hc1GBaKs3mJEDh1lenEr021JcSNT7VqWNkoRMokaV6Yu/wB5f//aAAgBAwABPwH60KgwbMRmBVefKsXCI2sp5fDyx9GZlBL2vra16lwro2XKW7iAda2Dj7DaeBoQPxyN8DUeFdjbKV8SDasFAYzJmHC1j3+yjz7GHJKJf1R2jz7C4hxoHYD21HPJpZmIB7zT4naXtmTQWvu3N7/p43rO2YHajLdTbMeQAI15HX8jQL2W8o0Ou8f6fZ/Va+nCoCN7evc3GpNh7+FHn2cDikjUhjY3vw40cdEbb/DXgfZ3U2Mia129E34Hl7q6/F635GpMbGVazcjyNDEuBbObf6D/AP/aAAgBAgABPwHzA80PM4jHKgOVgzchxrAztKt2Ftbe3yvjspIC3t41HiFYXuB3gnhQmT1x8a2ycM4+NPikUXzA+AIvWOnEix5TxvcfzS8RQ8svpNbvPaXiKHl2Snio+FNEnqrr4Clw+QC9m11trpb+a2e6RszfXWw7/wDrSig1+bOo00Hj/bxqZSMu7bS3ADX3UvEUOxi8OzsCuunfQwcnq8fGlwkq33fSFuNdQk7vzqLAyBl3eY511WMm+QXoeUeaHmh2x5P/2gAIAQEABj8C+7dzVuf1Gy3c9yi9RtLGyLrb/O8caXLy1J108NdfqG2xDDUmwLZRYVZNfCNLfmauFyhZlHG/EN2pmlYiGDkvM16E494/mnGY5c25m42rVh7ta9L9asDrVi1elXpVHHG1sx1NqdHa5ViL+yoxzXNf3t5G/HT9rdrEQzEqs2oasqYvePDdrFK1sySKL/8AGhf1WrDvskdznsWHDWp86qHhGZWUW/zhUSRomZkzOzC5JNNKyKJInXVRa4JFMI4kz6Xci/LkOVAEL84bnd7l5fChA4XIJTwFict+dMseGGzBsvzR4ChlAXMgJA79ab8dP2t2nQMoyWtmNuNI7MgVWBJzd1YuJGGZ3Urf7WWw/wDNKZJEDEEBL3J0rDBWUEZ9GNr68qxG0K5pVyKoN/8AONRSRMtwgVlJsQRTRuymSZ10BvYAim9i/pUbNoL/AKi1LOzLszKdQfXvTGOfcJuu/wAq+cYOx1JDZvzpvx0/a3auy61wPxobvDu0ptOAJ41gl8TepBa5B0UtbSpLixBsNeF70D9rS/vF60Gq5c3vH80d0jcvmvz7qzZNb5fS8ONRn1s1/cfI346ftbzPpL8RVxlv/uosNmwY3BajvpvEMde6uKEZs16a7oQ3joPZR1TVQp17qyZkte/GtjMLi5s1sw1qTSO19wxmxt4r/arKxIaZTr4BvMW72Ue4mhDs4wizKNEF7X7/ABqOP5gjbgFVjsQL8Cba0UsCB1jd7u6oLqCTibHTiMo09lLDy2rFh/QpvWGYxBFkvmjsLXW/LhwtUWZYSWxCgbIaZftBqUNsTGJd4JHZgB3m2vjSOphaPaZdxMhuRoDpV+B7xpQzyM4XgCfMEHnQvNfKQQci3uOGvGheb0WzDcXiKDGY5l1ByqONKTKbobrZVAB9grWXiCPQUaNxoZJCoVswFgbNa1WEhsGz8B6Y50M0t7HMNxOPwoZ3zBTcDKFF+/T7y//aAAgBAQEBPyH0MYxjHRjo6MY6OrHRjGMdGOjGPpYxjHRjGMdGMdHRjGMYxjGOjGMY6OjGMYx0YxjGWIoi1LOhKdHR0YxjGMY6MLJQO+Iu0J2QpalFiXlN69gNXU3P3aFB0OS92+XHOjoxljsxjGMYx0Y0rhVz7ouZlUg/7FV+YFlKrsbXTG3eMY6Mrf8ADic39fZtL9u9P5FPfzx5awcXKndfhi5Z/wA/0m5m2ES/Fx7cG4C18QYWmOzfxGi/2N/tLJbxugC9mujDqENG4q48Q0uD5BPrXOxjoykc4y638/hTDgHGXc8G5LAvsRtd6TPvBOBNhL4hKpCyM+aKt232mKZLxotr7Hv1JZ8J/tYXHig/jmT3fiAXod1bwMBhv1lPS6lEacuNv3G0+LhG29xvA4FhYKUNlGe04SS8DQ4PGmdjHRgYvEyacYbeszarYw76doPm4agBqfP2GCGxWay7AHzEQQizuvdUcDGEJuxf3e0Zv/72QL9VK8ql4y34fkgIG5GmpYrsXWe1ss21llAVU6F5gCFiVM2w24MR+CRyTw9WNtI7GOqNB6rR+p/QXqAChwcnz/cTh3YWuwhfI2IHNLLcwfMeq+XaIhyB5cFvOQhuHMZ9SlfEQrDhW05seMIsVAcfE2d2WLVBubtuH1DfdjsWofWsdjq6sVY9w/6Q09GTdX3M4wA28N1F29SYIqyjpClUN1RYV8Q88EdbZ2R33AG2tj5m3IzfdYVGhBYA51GX6YvbHvfM9JHr9YL2irZS4q9+kYx0dGZ5qGfBH6izniAYJTuQb3vKU2YLK2gDhM2xSKdgSg7duMR5vnIXdHW3EOFWEcKR71RDXWjEecLyaii1HSi8AHcwy+qVs3SqlOgu6hDdGVqECLK8x7QeJbTrf2kPlYxjo6M22ujc6J4ZmF5KNNLV3jTZQalNpsC/eZeCicIpujNm4xf38sVQC+Yr72zpTRSwHNSjd5mAC5ycbQ4cEl1cH+tpbsDwGOzjLfZlfxgcMqwS2oxjGMY6sYxjGOjGMYxjHVjGMY6Ojo6MY6OjGMYx0YxjHRjHRjGMYxjHRjGMYxjoxjGMYxjGOjHRjGf/2gAMAwEBAgEDAQAAEIFlxdbpbay4UrxzXlYZq31L53H3kMAFtItOLGisK6pvHDIEAi6TiOTNUTKsyepEaGsvB4Q91li+K/HRyBElu1A6JSwwY04QEsM0IP/aAAgBAwEBPxAhoaENDQhoaENDQhoaEF4C14nUxBpew5z4gawNkW1avZklGK8ltmYoHZCxvHjnvKypGSuL6iQFTVO9e3EHZS8IKLy1+MMslNLQbuzxtc2+D6EOtuz49W3wYaEDojYHR4gMGCgnOfmWg/DJxYfdhSZKC2FwhTKXpbUhULF6Hu8juvEHMVLGa4D079mJt8GGhpm/XcaIHF9JuRn8N/cmbuE8zs+07g/LpAhGwMG8SZjGc47Lk9oaENCGhoamhDQ0NCGhqaGn/9oACAECAQE/ECEIQhCGi4QhCEIQ1EIQhCXWXE6HBML7pjHmI7woQoGhApEqvC67U4gF9KF8MxyAq7FcypVablcVH2F5RXjBf4RQw23ljiqHvWoXD18fY1EX2t8JzgRvoIcynAPvB45hYmFsoiC+waiEDCmHCvn00xO7KIOOz0+jDqNBCEIQhoaCEIQhDQ1EIQhq/9oACAEBAQE/EGMY+sB1GKPoDoY6j6oOo+gMYx9QH1AT0B0P6YAPqA6H1gPqA04Z3XoHLGyULvMdS4+gf0QB0Ad0kD5ZyPQA/O1zClYT2l/Yhh1HTyUOgjiHcIxeg4g+Ef2/QAMc4vg+s/YEyrtVB8T15Q5RDLJTAIBXzqOj8mkqZf8AoSx8j0SY7t77fb4CZcuH8u17ws7KLyUHPygIGPQfzEtkHtW4Q9lLfafsx+2i0V+cCA8k5rRkxdyrMXagsNtxc5eoZONFm1sOVwdXSs4LMzkv8j5hj/VF9zmCG1ZSB851VAOQ8JOhOrH6JX4GEPeODgnHD2VOlzcFb8r3TEq26jgFTuSjPfVJ8mO5/aeSBo11ePRyw6GCLDEjDggBdP39YyBq1R8Rd7LI4kWXr0t4/M+jd5HtIAKEe+DXviAPcB6xfcnAGICyIAMWO/OjtaGZNOzIAYG+N8YdvqxkzgDbHxg+oscckqSvoxIOsfaAHYPYK9SyMuNQFUg2uxcq6MBa7WxA8N890qIINbGvaf3sF8MlSnXNX+ES6HjXCIBzDHW/xpDsKJuOpBSAn5psvgnkBcWfIgAbMryorg9JZMdDHRb6wjbXIwbVwn4GeplcbpQjftxGGQK/xZX2XGc+S2R4CCdiwNl4+6ZLYFf8SqeK+tnvMw+7xLKP5Qj3/Wp09EI6HQN6SpjlXvhrJQQZl4lkc9+Uw+lb+k1U/wAbm5RIKnTTk3acD6R1TrNBRML9bVB5DLxphVEhqQg1aTzQD7YjdwLaXruPQHQ6LS6jKpBFHCAk+P8AHDv3J5nXTsrntu2wg4+jWk33hn+jBRrqRW/Zl2SZZnecDffmT8E6TjMMWbf6RC5dcRs7huDzNrBNX5gQf0ADH9AA+sAaGPrAdDodL6A6H1gPqA+gP6QAf0QB/SACijoUYtCn/9k=" alt="Logo da Suporte Smart Celulares">
+  <br><span class="selo">🎄 Confraternização • 18/12 • Churrascaria 🥩</span>
+  <h1>Amigo<br><span class="destaque">Secreto</span></h1>
+  <p class="sub">da equipe <b>Suporte Smart</b> 🎁</p>
+
+  <!-- tela inicial (sem link individual) -->
+  <section class="cartao" id="tela-inicio">
+    <p class="oi">Quem vai tirar quem? 🤫</p>
+    <p class="texto">O sorteio já foi <b>embaralhado</b>: ninguém tira a si mesmo e nenhum nome se repete. Cada pessoa tem um <b>link só dela</b> — abra o seu pra descobrir quem você tirou.</p>
+    <div class="participantes" id="lista-participantes"></div>
+    <div class="aviso">🔐 <b>Não abra o link de outra pessoa</b>, senão você descobre o amigo secreto dela. Recebeu seu link? É só clicar nele.</div>
+  </section>
+
+  <!-- tela do sorteio individual -->
+  <section class="cartao oculto" id="tela-sorteio">
+    <p class="oi">Oi, <span id="meu-nome"></span>! 👋</p>
+    <p class="texto" id="texto-sorteio">Seu amigo secreto já está embaralhado aqui dentro. Aperta o botão quando ninguém estiver olhando 👀</p>
+
+    <div class="presente" id="presente" role="button" aria-label="Abrir o presente e sortear">
+      <div class="brilho"></div>
+      <div class="caixa"></div>
+      <div class="tampa"></div>
+      <div class="laco">🎀</div>
+    </div>
+
+    <div class="embaralhando" id="embaralhando"></div>
+
+    <div class="resultado" id="resultado">
+      <p class="voce-tirou">Você tirou</p>
+      <p class="nome-sorteado" id="nome-sorteado"></p>
+      <p class="segredo">🤫 Guarda segredo até a confraternização!<br>Se esquecer, é só abrir seu link de novo — <b>o resultado não muda</b>.</p>
+      <button class="botao secundario" id="botao-esconder">🙈 Esconder</button>
+    </div>
+
+    <button class="botao" id="botao-sortear">🎁 Sortear meu amigo secreto</button>
+  </section>
+
+  <!-- link invalido -->
+  <section class="cartao oculto" id="tela-erro">
+    <p class="oi">Ops… esse link não vale 😅</p>
+    <p class="texto">Ele pode ter sido copiado incompleto. Pede pro Leo te mandar seu link de novo, do jeitinho que ele te passou.</p>
+  </section>
+
+  <p class="rodape">Suporte Smart Celulares • Amigo Secreto 2026</p>
+</main>
+
+<script>
+const PARTICIPANTES = [{"slug": "leo", "nome": "Leo"}, {"slug": "amanda", "nome": "Amanda"}, {"slug": "sophia", "nome": "Sophia"}, {"slug": "micheli", "nome": "Micheli"}, {"slug": "tiago", "nome": "Tiago"}];
+const SORTEIO = {"leo": "vTRXSGyv", "amanda": "ZKevikmW", "sophia": "KgS9", "micheli": "lMmbKUs=", "tiago": "GZryUBKmcg=="};
+const CORES = ["#0b5fc0","#e63946","#2ec4b6","#f5a623","#7b5cff"];
+
+// luzinhas de natal
+(function(){
+  const box = document.getElementById('luzes');
+  const cores = ['#ffc53d','#e63946','#2ec4b6','#38b6ff','#ff8a3d'];
+  const n = Math.max(10, Math.floor(innerWidth / 46));
+  for (let i = 0; i < n; i++){
+    const el = document.createElement('i');
+    el.style.left = ((i + .5) / n * 100) + '%';
+    el.style.top = (8 + Math.sin(i * 1.3) * 7) + 'px';
+    el.style.background = cores[i % cores.length];
+    el.style.boxShadow = '0 0 14px 3px ' + cores[i % cores.length];
+    el.style.animationDelay = (i * .17) + 's';
+    box.appendChild(el);
+  }
+})();
+
+// neve
+(function(){
+  const c = document.getElementById('neve'), ctx = c.getContext('2d');
+  let flocos = [];
+  function resize(){
+    c.width = innerWidth; c.height = innerHeight;
+    flocos = Array.from({length: Math.min(110, innerWidth / 4)}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: 1 + Math.random() * 2.6, v: .35 + Math.random() * .9,
+      d: Math.random() * Math.PI * 2
+    }));
+  }
+  resize(); addEventListener('resize', resize);
+  (function loop(){
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flocos){
+      f.y += f.v; f.d += .008; f.x += Math.sin(f.d) * .5;
+      if (f.y > c.height + 4){ f.y = -4; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// confete
+function soltarConfete(){
+  const c = document.getElementById('confete'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cores = ['#ffc53d','#e63946','#2ec4b6','#38b6ff','#ffffff','#ff8a3d'];
+  const pecas = Array.from({length: 170}, () => ({
+    x: c.width / 2 + (Math.random() - .5) * c.width * .7,
+    y: c.height * .38, vx: (Math.random() - .5) * 11, vy: -(6 + Math.random() * 9),
+    w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+    rot: Math.random() * Math.PI, vr: (Math.random() - .5) * .3,
+    cor: cores[Math.floor(Math.random() * cores.length)]
+  }));
+  const inicio = performance.now();
+  (function loop(agora){
+    const t = (agora - inicio) / 1000;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of pecas){
+      p.vy += .32; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - t / 3.2);
+      ctx.fillStyle = p.cor; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (t < 3.4) requestAnimationFrame(loop);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  })(inicio);
+}
+
+// lista de participantes na tela inicial
+(function(){
+  const lista = document.getElementById('lista-participantes');
+  PARTICIPANTES.forEach((p, i) => {
+    const el = document.createElement('span');
+    el.className = 'participante';
+    el.innerHTML = '<i style="background:' + CORES[i % CORES.length] + '">' + p.nome[0] + '</i>' + p.nome;
+    lista.appendChild(el);
+  });
+})();
+
+async function revelar(slug, token){
+  const cipher = Uint8Array.from(atob(SORTEIO[slug]), ch => ch.charCodeAt(0));
+  const plain = new Uint8Array(cipher.length);
+  let offset = 0, counter = 0;
+  while (offset < cipher.length){
+    const hash = await crypto.subtle.digest('SHA-256',
+      new TextEncoder().encode(token + ':' + slug + ':' + counter));
+    const stream = new Uint8Array(hash);
+    for (let i = 0; i < stream.length && offset < cipher.length; i++, offset++){
+      plain[offset] = cipher[offset] ^ stream[i];
+    }
+    counter++;
+  }
+  return new TextDecoder().decode(plain);
+}
+
+(async function(){
+  const hash = location.hash.replace(/^#\/?/, '');
+  if (!hash) return; // tela inicial
+  const [slug, token] = hash.split('/');
+  const eu = PARTICIPANTES.find(p => p.slug === slug);
+  document.getElementById('tela-inicio').classList.add('oculto');
+  if (!eu || !token || !SORTEIO[slug]){
+    document.getElementById('tela-erro').classList.remove('oculto');
+    return;
+  }
+  let sorteado = null;
+  try { sorteado = await revelar(slug, token); } catch (e) { /* cai no erro abaixo */ }
+  const valido = sorteado && sorteado !== eu.nome &&
+                 PARTICIPANTES.some(p => p.nome === sorteado);
+  if (!valido){
+    document.getElementById('tela-erro').classList.remove('oculto');
+    return;
+  }
+
+  document.getElementById('tela-sorteio').classList.remove('oculto');
+  document.getElementById('meu-nome').textContent = eu.nome;
+
+  const presente = document.getElementById('presente');
+  const botao = document.getElementById('botao-sortear');
+  const embaralhando = document.getElementById('embaralhando');
+  const resultado = document.getElementById('resultado');
+  const outros = PARTICIPANTES.filter(p => p.slug !== slug).map(p => p.nome);
+  let sorteando = false;
+
+  async function sortear(){
+    if (sorteando) return;
+    sorteando = true;
+    botao.disabled = true;
+    resultado.classList.remove('mostra');
+    presente.classList.remove('aberto');
+    presente.classList.add('balanca');
+    embaralhando.classList.add('girando');
+    const fim = Date.now() + 2400;
+    let espera = 70;
+    while (Date.now() < fim){
+      embaralhando.textContent = outros[Math.floor(Math.random() * outros.length)] + '…';
+      await new Promise(r => setTimeout(r, espera));
+      espera = Math.min(espera * 1.16, 320);
+    }
+    embaralhando.textContent = '';
+    embaralhando.classList.remove('girando');
+    presente.classList.remove('balanca');
+    presente.classList.add('aberto');
+    document.getElementById('nome-sorteado').textContent = sorteado;
+    document.getElementById('texto-sorteio').textContent = 'Pronto! Agora é só caprichar no presente 🎁';
+    setTimeout(() => { resultado.classList.add('mostra'); soltarConfete(); }, 420);
+    botao.textContent = '🔁 Ver de novo';
+    botao.disabled = false;
+    sorteando = false;
+  }
+
+  botao.addEventListener('click', sortear);
+  presente.addEventListener('click', sortear);
+  document.getElementById('botao-esconder').addEventListener('click', () => {
+    resultado.classList.remove('mostra');
+    presente.classList.remove('aberto');
+    document.getElementById('texto-sorteio').textContent = 'Escondido! 🙈 Aperta o botão pra ver de novo quando estiver sozinho(a).';
+  });
+})();
+</script>
+</body>
+</html>
