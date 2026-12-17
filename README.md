@@ -6,8 +6,8 @@ Participantes: Leonardo Chaves, Amanda Moraes, Sofia Alves,
 Michelle Mantovani e Tiago Mantovani.
 
 O sorteio já vai embaralhado no site: ninguém tira a si mesmo e nenhum nome
-se repete. Cada pessoa recebe um link individual e secreto e precisa digitar
-o nome completo para confirmar que é ela antes de sortear; só o link dela
-revela quem ela tirou. Os links não ficam neste repositório.
+se repete. É um link só para todo mundo: cada pessoa escreve o nome completo
+e o site reconhece quem é antes de revelar quem ela tirou.
 
-Publicado como site estático no Render.
+Publicado como site estático no Render:
+https://amigo-secreto-suporte-smart.onrender.com

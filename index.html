@@ -180,22 +180,16 @@
   <h1>Amigo<br><span class="destaque">Secreto</span></h1>
   <p class="sub">da equipe <b>Suporte Smart</b> 🎁</p>
 
-  <!-- tela inicial (sem link individual) -->
-  <section class="cartao" id="tela-inicio">
-    <p class="oi">Quem vai tirar quem? 🤫</p>
-    <p class="texto">O sorteio já foi <b>embaralhado</b>: ninguém tira a si mesmo e nenhum nome se repete. Cada pessoa tem um <b>link só dela</b> — abra o seu, confirme seu <b>nome completo</b> e descubra quem você tirou.</p>
-    <div class="aviso">🔐 <b>Não abra o link de outra pessoa</b>, senão você descobre o amigo secreto dela. Recebeu seu link? É só clicar nele.</div>
-  </section>
-
-  <!-- confirmacao de identidade -->
-  <section class="cartao oculto" id="tela-confirmar">
-    <div class="cadeado">🔐</div>
-    <p class="oi">Confirma que é você</p>
-    <p class="texto">Pra ninguém clicar no link errado, digita seu <b>nome completo</b> do jeitinho que você assina. Só libera o sorteio se bater com esse link.</p>
+  <!-- um link so: a pessoa escreve o nome completo e o site reconhece -->
+  <section class="cartao" id="tela-confirmar">
+    <div class="cadeado">🎁</div>
+    <p class="oi">Quem é você? 🤫</p>
+    <p class="texto">O sorteio já foi <b>embaralhado</b>: ninguém tira a si mesmo e nenhum nome se repete. Escreve seu <b>nome completo</b> aqui embaixo pra descobrir quem você tirou.</p>
     <input class="campo-nome" id="campo-nome" type="text" placeholder="Seu nome completo"
            autocomplete="name" autocapitalize="words" enterkeyhint="go">
-    <p class="erro-nome" id="erro-nome">❌ Esse nome não bate com esse link. Confere se você abriu o <b>seu</b> link e se digitou o nome completo certinho.</p>
+    <p class="erro-nome" id="erro-nome">❌ Esse nome não tá na lista do sorteio. Confere se digitou o <b>nome completo</b> certinho, com sobrenome.</p>
     <button class="botao" id="botao-confirmar">✅ Confirmar e continuar</button>
+    <div class="aviso">🤫 Escreve <b>só o seu nome</b>, em? Nada de espiar o amigo secreto dos outros kkkk</div>
   </section>
 
   <!-- tela do sorteio individual -->
@@ -215,17 +209,11 @@
     <div class="resultado" id="resultado">
       <p class="voce-tirou">Você tirou</p>
       <p class="nome-sorteado" id="nome-sorteado"></p>
-      <p class="segredo">🤫 Guarda segredo até a confraternização!<br>Se esquecer, é só abrir seu link de novo — <b>o resultado não muda</b>.</p>
+      <p class="segredo">🤫 Guarda segredo até a confraternização!<br>Se esquecer, é só abrir o link de novo e escrever seu nome — <b>o resultado não muda</b>.</p>
       <button class="botao secundario" id="botao-esconder">🙈 Esconder</button>
     </div>
 
     <button class="botao" id="botao-sortear">🎁 Sortear meu amigo secreto</button>
-  </section>
-
-  <!-- link invalido -->
-  <section class="cartao oculto" id="tela-erro">
-    <p class="oi">Ops… esse link não vale 😅</p>
-    <p class="texto">Ele pode ter sido copiado incompleto. Pede pro Leo te mandar seu link de novo, do jeitinho que ele te passou.</p>
   </section>
 
   <p class="rodape">Suporte Smart Celulares • Amigo Secreto 2026</p>
@@ -233,7 +221,7 @@
 
 <script>
 const PARTICIPANTES = [{"slug": "leo", "nome": "Leonardo", "completo": "Leonardo Chaves", "aceitos": ["leonardo chaves", "leo chaves"]}, {"slug": "amanda", "nome": "Amanda", "completo": "Amanda Moraes", "aceitos": ["amanda moraes"]}, {"slug": "sophia", "nome": "Sofia", "completo": "Sofia Alves", "aceitos": ["sofia alves", "sophia alves"]}, {"slug": "micheli", "nome": "Michelle", "completo": "Michelle Mantovani", "aceitos": ["michelle mantovani", "michele mantovani", "micheli mantovani"]}, {"slug": "tiago", "nome": "Tiago", "completo": "Tiago Mantovani", "aceitos": ["tiago mantovani"]}];
-const SORTEIO = {"leo": "vTRXSGyv", "amanda": "ZKe5i0E=", "sophia": "KgS96smf6TI=", "micheli": "lMmbKUs=", "tiago": "GZryUBKmdwI="};
+const SORTEIO = {"leo": "txf8VmcK", "amanda": "MkAq8FU=", "sophia": "y5Aumeafv8Y=", "micheli": "yV8LXXg=", "tiago": "dBpdDINhUWM="};
 const CORES = ["#0b5fc0","#e63946","#2ec4b6","#f5a623","#7b5cff"];
 
 // luzinhas de natal
@@ -326,34 +314,27 @@ async function revelar(slug, token){
   return new TextDecoder().decode(plain);
 }
 
-(async function(){
-  const hash = location.hash.replace(/^#\/?/, '');
-  if (!hash) return; // tela inicial
-  const [slug, token] = hash.split('/');
-  const eu = PARTICIPANTES.find(p => p.slug === slug);
-  document.getElementById('tela-inicio').classList.add('oculto');
-  if (!eu || !token || !SORTEIO[slug]){
-    document.getElementById('tela-erro').classList.remove('oculto');
-    return;
-  }
+(function(){
+  // um link so pra todo mundo: escreve o nome completo e o site reconhece
+  let eu = null;
   let sorteado = null;
-  try { sorteado = await revelar(slug, token); } catch (e) { /* cai no erro abaixo */ }
-  const valido = sorteado && sorteado !== eu.nome &&
-                 PARTICIPANTES.some(p => p.nome === sorteado);
-  if (!valido){
-    document.getElementById('tela-erro').classList.remove('oculto');
-    return;
-  }
-
-  // primeiro confirma o nome completo; so depois libera o sorteio
   const telaConfirmar = document.getElementById('tela-confirmar');
   const campoNome = document.getElementById('campo-nome');
   const erroNome = document.getElementById('erro-nome');
-  telaConfirmar.classList.remove('oculto');
   setTimeout(() => campoNome.focus(), 350);
 
-  function confirmar(){
-    if (eu.aceitos.includes(normalizar(campoNome.value))){
+  async function confirmar(){
+    const digitado = normalizar(campoNome.value);
+    const pessoa = PARTICIPANTES.find(p => p.aceitos.includes(digitado));
+    let resultado = null;
+    if (pessoa){
+      try { resultado = await revelar(pessoa.slug, pessoa.aceitos[0]); } catch (e) { /* erro abaixo */ }
+    }
+    const valido = pessoa && resultado && resultado !== pessoa.nome &&
+                   PARTICIPANTES.some(p => p.nome === resultado);
+    if (valido){
+      eu = pessoa;
+      sorteado = resultado;
       telaConfirmar.classList.add('oculto');
       document.getElementById('tela-sorteio').classList.remove('oculto');
       document.getElementById('meu-nome').textContent = eu.nome;
