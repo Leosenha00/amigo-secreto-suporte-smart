@@ -72,6 +72,19 @@
   .oi{ font-size:21px; font-weight:800; }
   .oi span{ color:var(--dourado); }
   .texto{ margin-top:8px; font-size:14.5px; line-height:1.55; color:#d7ecff; }
+  .cadeado{ font-size:52px; margin:14px 0 2px; filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)); animation:flutua 4s ease-in-out infinite; }
+  .campo-nome{
+    margin-top:18px; width:100%; padding:16px 18px; border-radius:16px;
+    font-family:inherit; font-size:17px; font-weight:700; text-align:center; color:#fff;
+    background:rgba(4,20,46,.55); border:2px solid rgba(255,255,255,.35); outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .campo-nome::placeholder{ color:#8fb8dd; font-weight:600; }
+  .campo-nome:focus{ border-color:var(--dourado); box-shadow:0 0 0 4px rgba(255,197,61,.22); }
+  .campo-nome.erro{ border-color:var(--vermelho); box-shadow:0 0 0 4px rgba(230,57,70,.25); animation:treme .4s; }
+  @keyframes treme{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-7px);} 75%{ transform:translateX(7px);} }
+  .erro-nome{ display:none; margin-top:12px; font-size:14px; font-weight:700; color:#ffb3ba; line-height:1.5; }
+  .erro-nome.mostra{ display:block; }
 
   .presente{ position:relative; width:150px; height:150px; margin:22px auto 6px; cursor:pointer; }
   .presente .caixa{
@@ -170,9 +183,19 @@
   <!-- tela inicial (sem link individual) -->
   <section class="cartao" id="tela-inicio">
     <p class="oi">Quem vai tirar quem? 🤫</p>
-    <p class="texto">O sorteio já foi <b>embaralhado</b>: ninguém tira a si mesmo e nenhum nome se repete. Cada pessoa tem um <b>link só dela</b> — abra o seu pra descobrir quem você tirou.</p>
-    <div class="participantes" id="lista-participantes"></div>
+    <p class="texto">O sorteio já foi <b>embaralhado</b>: ninguém tira a si mesmo e nenhum nome se repete. Cada pessoa tem um <b>link só dela</b> — abra o seu, confirme seu <b>nome completo</b> e descubra quem você tirou.</p>
     <div class="aviso">🔐 <b>Não abra o link de outra pessoa</b>, senão você descobre o amigo secreto dela. Recebeu seu link? É só clicar nele.</div>
+  </section>
+
+  <!-- confirmacao de identidade -->
+  <section class="cartao oculto" id="tela-confirmar">
+    <div class="cadeado">🔐</div>
+    <p class="oi">Confirma que é você</p>
+    <p class="texto">Pra ninguém clicar no link errado, digita seu <b>nome completo</b> do jeitinho que você assina. Só libera o sorteio se bater com esse link.</p>
+    <input class="campo-nome" id="campo-nome" type="text" placeholder="Seu nome completo"
+           autocomplete="name" autocapitalize="words" enterkeyhint="go">
+    <p class="erro-nome" id="erro-nome">❌ Esse nome não bate com esse link. Confere se você abriu o <b>seu</b> link e se digitou o nome completo certinho.</p>
+    <button class="botao" id="botao-confirmar">✅ Confirmar e continuar</button>
   </section>
 
   <!-- tela do sorteio individual -->
@@ -209,8 +232,8 @@
 </main>
 
 <script>
-const PARTICIPANTES = [{"slug": "leo", "nome": "Leo"}, {"slug": "amanda", "nome": "Amanda"}, {"slug": "sophia", "nome": "Sophia"}, {"slug": "micheli", "nome": "Micheli"}, {"slug": "tiago", "nome": "Tiago"}];
-const SORTEIO = {"leo": "vTRXSGyv", "amanda": "ZKevikmW", "sophia": "KgS9", "micheli": "lMmbKUs=", "tiago": "GZryUBKmcg=="};
+const PARTICIPANTES = [{"slug": "leo", "nome": "Leonardo", "completo": "Leonardo Chaves", "aceitos": ["leonardo chaves", "leo chaves"]}, {"slug": "amanda", "nome": "Amanda", "completo": "Amanda Moraes", "aceitos": ["amanda moraes"]}, {"slug": "sophia", "nome": "Sofia", "completo": "Sofia Alves", "aceitos": ["sofia alves", "sophia alves"]}, {"slug": "micheli", "nome": "Michelle", "completo": "Michelle Mantovani", "aceitos": ["michelle mantovani", "michele mantovani", "micheli mantovani"]}, {"slug": "tiago", "nome": "Tiago", "completo": "Tiago Mantovani", "aceitos": ["tiago mantovani"]}];
+const SORTEIO = {"leo": "vTRXSGyv", "amanda": "ZKe5i0E=", "sophia": "KgS96smf6TI=", "micheli": "lMmbKUs=", "tiago": "GZryUBKmdwI="};
 const CORES = ["#0b5fc0","#e63946","#2ec4b6","#f5a623","#7b5cff"];
 
 // luzinhas de natal
@@ -282,16 +305,10 @@ function soltarConfete(){
   })(inicio);
 }
 
-// lista de participantes na tela inicial
-(function(){
-  const lista = document.getElementById('lista-participantes');
-  PARTICIPANTES.forEach((p, i) => {
-    const el = document.createElement('span');
-    el.className = 'participante';
-    el.innerHTML = '<i style="background:' + CORES[i % CORES.length] + '">' + p.nome[0] + '</i>' + p.nome;
-    lista.appendChild(el);
-  });
-})();
+function normalizar(texto){
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+              .toLowerCase().replace(/\s+/g, ' ').trim();
+}
 
 async function revelar(slug, token){
   const cipher = Uint8Array.from(atob(SORTEIO[slug]), ch => ch.charCodeAt(0));
@@ -328,14 +345,38 @@ async function revelar(slug, token){
     return;
   }
 
-  document.getElementById('tela-sorteio').classList.remove('oculto');
-  document.getElementById('meu-nome').textContent = eu.nome;
+  // primeiro confirma o nome completo; so depois libera o sorteio
+  const telaConfirmar = document.getElementById('tela-confirmar');
+  const campoNome = document.getElementById('campo-nome');
+  const erroNome = document.getElementById('erro-nome');
+  telaConfirmar.classList.remove('oculto');
+  setTimeout(() => campoNome.focus(), 350);
+
+  function confirmar(){
+    if (eu.aceitos.includes(normalizar(campoNome.value))){
+      telaConfirmar.classList.add('oculto');
+      document.getElementById('tela-sorteio').classList.remove('oculto');
+      document.getElementById('meu-nome').textContent = eu.nome;
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    } else {
+      campoNome.classList.remove('erro');
+      void campoNome.offsetWidth; // reinicia a animacao de tremer
+      campoNome.classList.add('erro');
+      erroNome.classList.add('mostra');
+      campoNome.select();
+    }
+  }
+  document.getElementById('botao-confirmar').addEventListener('click', confirmar);
+  campoNome.addEventListener('keydown', e => { if (e.key === 'Enter') confirmar(); });
+  campoNome.addEventListener('input', () => {
+    campoNome.classList.remove('erro');
+    erroNome.classList.remove('mostra');
+  });
 
   const presente = document.getElementById('presente');
   const botao = document.getElementById('botao-sortear');
   const embaralhando = document.getElementById('embaralhando');
   const resultado = document.getElementById('resultado');
-  const outros = PARTICIPANTES.filter(p => p.slug !== slug).map(p => p.nome);
   let sorteando = false;
 
   async function sortear(){
@@ -347,11 +388,11 @@ async function revelar(slug, token){
     presente.classList.add('balanca');
     embaralhando.classList.add('girando');
     const fim = Date.now() + 2400;
-    let espera = 70;
+    let pontos = 0;
     while (Date.now() < fim){
-      embaralhando.textContent = outros[Math.floor(Math.random() * outros.length)] + '…';
-      await new Promise(r => setTimeout(r, espera));
-      espera = Math.min(espera * 1.16, 320);
+      pontos = pontos % 3 + 1;
+      embaralhando.textContent = 'Embaralhando' + '.'.repeat(pontos);
+      await new Promise(r => setTimeout(r, 280));
     }
     embaralhando.textContent = '';
     embaralhando.classList.remove('girando');
