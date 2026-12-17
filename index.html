@@ -192,6 +192,15 @@
     <div class="aviso">🤫 Escreve <b>só o seu nome</b>, em? Nada de espiar o amigo secreto dos outros kkkk</div>
   </section>
 
+  <!-- trava o aparelho nessa pessoa -->
+  <section class="cartao oculto" id="tela-sou-eu">
+    <div class="cadeado">🔒</div>
+    <p class="oi">Você é <span id="nome-confirmado" style="color:var(--dourado)"></span>?</p>
+    <p class="texto">Se confirmar, esse aparelho fica <b>travado só no seu sorteio</b>: depois não dá pra escrever nome de outra pessoa aqui pra espiar o dela.</p>
+    <button class="botao" id="botao-sou-eu">✅ Sou eu, pode travar</button>
+    <button class="botao secundario" id="botao-nao-sou-eu">↩️ Não sou eu, voltar</button>
+  </section>
+
   <!-- tela do sorteio individual -->
   <section class="cartao oculto" id="tela-sorteio">
     <p class="oi">Oi, <span id="meu-nome"></span>! 👋</p>
@@ -214,6 +223,7 @@
     </div>
 
     <button class="botao" id="botao-sortear">🎁 Sortear meu amigo secreto</button>
+    <p class="texto" style="margin-top:14px; font-size:13px">🔒 Esse aparelho tá travado só no seu nome.</p>
   </section>
 
   <p class="rodape">Suporte Smart Celulares • Amigo Secreto 2026</p>
@@ -315,29 +325,54 @@ async function revelar(slug, token){
 }
 
 (function(){
-  // um link so pra todo mundo: escreve o nome completo e o site reconhece
+  // um link so pra todo mundo: escreve o nome completo e o site reconhece.
+  // Depois de confirmar, o aparelho fica travado naquela pessoa: nao da
+  // pra voltar e escrever o nome de outra pra espiar o sorteio dela.
+  const TRAVA = 'amigo-secreto-suporte-smart:quem-sou-eu';
   let eu = null;
   let sorteado = null;
+  let pendente = null;
   const telaConfirmar = document.getElementById('tela-confirmar');
+  const telaSouEu = document.getElementById('tela-sou-eu');
   const campoNome = document.getElementById('campo-nome');
   const erroNome = document.getElementById('erro-nome');
-  setTimeout(() => campoNome.focus(), 350);
 
-  async function confirmar(){
+  async function abrirSorteio(pessoa){
+    let resultado = null;
+    try { resultado = await revelar(pessoa.slug, pessoa.aceitos[0]); } catch (e) { /* erro abaixo */ }
+    const valido = resultado && resultado !== pessoa.nome &&
+                   PARTICIPANTES.some(p => p.nome === resultado);
+    if (!valido) return false;
+    eu = pessoa;
+    sorteado = resultado;
+    telaConfirmar.classList.add('oculto');
+    telaSouEu.classList.add('oculto');
+    document.getElementById('tela-sorteio').classList.remove('oculto');
+    document.getElementById('meu-nome').textContent = eu.nome;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return true;
+  }
+
+  // aparelho ja travado numa pessoa? vai direto pro sorteio dela
+  let travado = null;
+  try { travado = localStorage.getItem(TRAVA); } catch (e) { /* sem trava */ }
+  const pessoaTravada = PARTICIPANTES.find(p => p.slug === travado);
+  if (pessoaTravada){
+    document.getElementById('texto-sorteio').textContent =
+      'Esse aparelho já tá travado no seu sorteio 🔒 Aperta o botão pra ver quem você tirou, quando ninguém estiver olhando 👀';
+    abrirSorteio(pessoaTravada);
+  } else {
+    setTimeout(() => campoNome.focus(), 350);
+  }
+
+  function confirmar(){
     const digitado = normalizar(campoNome.value);
     const pessoa = PARTICIPANTES.find(p => p.aceitos.includes(digitado));
-    let resultado = null;
     if (pessoa){
-      try { resultado = await revelar(pessoa.slug, pessoa.aceitos[0]); } catch (e) { /* erro abaixo */ }
-    }
-    const valido = pessoa && resultado && resultado !== pessoa.nome &&
-                   PARTICIPANTES.some(p => p.nome === resultado);
-    if (valido){
-      eu = pessoa;
-      sorteado = resultado;
+      pendente = pessoa;
+      document.getElementById('nome-confirmado').textContent = pessoa.completo;
       telaConfirmar.classList.add('oculto');
-      document.getElementById('tela-sorteio').classList.remove('oculto');
-      document.getElementById('meu-nome').textContent = eu.nome;
+      telaSouEu.classList.remove('oculto');
       window.scrollTo({top: 0, behavior: 'smooth'});
     } else {
       campoNome.classList.remove('erro');
@@ -352,6 +387,19 @@ async function revelar(slug, token){
   campoNome.addEventListener('input', () => {
     campoNome.classList.remove('erro');
     erroNome.classList.remove('mostra');
+  });
+
+  document.getElementById('botao-sou-eu').addEventListener('click', async () => {
+    if (!pendente) return;
+    try { localStorage.setItem(TRAVA, pendente.slug); } catch (e) { /* segue sem trava */ }
+    await abrirSorteio(pendente);
+  });
+  document.getElementById('botao-nao-sou-eu').addEventListener('click', () => {
+    pendente = null;
+    campoNome.value = '';
+    telaSouEu.classList.add('oculto');
+    telaConfirmar.classList.remove('oculto');
+    setTimeout(() => campoNome.focus(), 200);
   });
 
   const presente = document.getElementById('presente');

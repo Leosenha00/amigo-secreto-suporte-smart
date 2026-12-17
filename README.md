@@ -7,7 +7,9 @@ Michelle Mantovani e Tiago Mantovani.
 
 O sorteio já vai embaralhado no site: ninguém tira a si mesmo e nenhum nome
 se repete. É um link só para todo mundo: cada pessoa escreve o nome completo
-e o site reconhece quem é antes de revelar quem ela tirou.
+e o site reconhece quem é antes de revelar quem ela tirou. Depois de
+confirmar, o aparelho fica travado naquela pessoa, sem deixar escrever o
+nome de outra para espiar o sorteio dela.
 
 Publicado como site estático no Render:
 https://amigo-secreto-suporte-smart.onrender.com
